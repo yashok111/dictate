@@ -187,6 +187,7 @@ NSMutableArray* transcribe_words(const PCM& pcm, const char* model, const char* 
     }
     std::vector<transcriber::AsrWord> joined_words;
     constexpr size_t stride = sample_rate * 25;
+    const int64_t duration_ms = int64_t(pcm.size() * 1000 / sample_rate);
     size_t skipped = 0, total = 0, skipped_samples = 0;
     for (size_t core = 0; core < pcm.size(); core += stride) {
         const size_t begin = core > sample_rate ? core - sample_rate : 0;
@@ -224,7 +225,7 @@ NSMutableArray* transcribe_words(const PCM& pcm, const char* model, const char* 
         // least one window; the duplicate check below drops the second copy (F166).
         const int64_t core_start_ms = int64_t(core * 1000 / sample_rate), core_end_ms = int64_t(core_end * 1000 / sample_rate);
         transcriber::AsrWordCollector words(std::max<int64_t>(0, core_start_ms - transcriber::SEAM_SLACK_MS),
-                                            core_end_ms + transcriber::SEAM_SLACK_MS);
+            std::min(core_end_ms + transcriber::SEAM_SLACK_MS, duration_ms));
         for (int i = 0; i < whisper_full_n_segments(ctx.get()); ++i) {
             const int64_t a = int64_t(begin * 1000 / sample_rate) + whisper_full_get_segment_t0(ctx.get(), i) * 10;
             const int64_t b = std::min(int64_t(pcm.size() * 1000 / sample_rate),
