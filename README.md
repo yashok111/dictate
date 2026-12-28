@@ -56,13 +56,14 @@ default `ru`).
 
 ### Models
 
-The build ships no model; download both into `~/.config/whisper/` once (pinned revisions,
-the same ones the transcriber app verifies):
+Set `DICTATE_MODEL_MIRROR` to the HTTPS base URL of your approved Hugging Face
+mirror, including its repository path. The commands below reject redirects
+and download the same pinned revisions that the transcriber app verifies.
 
 ```sh
 mkdir -p ~/.config/whisper && cd ~/.config/whisper
-curl -LO https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-large-v3-turbo-q5_0.bin
-curl -LO https://huggingface.co/ggml-org/whisper-vad/resolve/9ffd54a1e1ee413ddf265af9913beaf518d1639b/ggml-silero-v6.2.0.bin
+curl -q -fsSO --proto '=https' --location --max-redirs 0 "${DICTATE_MODEL_MIRROR:?}/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-large-v3-turbo-q5_0.bin"
+curl -q -fsSO --proto '=https' --location --max-redirs 0 "${DICTATE_MODEL_MIRROR:?}/ggml-org/whisper-vad/resolve/9ffd54a1e1ee413ddf265af9913beaf518d1639b/ggml-silero-v6.2.0.bin"
 shasum -a 256 ggml-large-v3-turbo-q5_0.bin ggml-silero-v6.2.0.bin
 # 394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2  ggml-large-v3-turbo-q5_0.bin
 # 2aa269b785eeb53a82983a20501ddf7c1d9c48e33ab63a41391ac6c9f7fb6987  ggml-silero-v6.2.0.bin
